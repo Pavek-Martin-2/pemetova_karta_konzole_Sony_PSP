@@ -1,0 +1,102 @@
+
+již několik let mám konzoli Sony Psp, poslední asi rok a pul ležela v šupleti měla vyndanou baterii
+a byla tam skoro zapomenutá, nedávno jsem jí vydnal dobyl jsem baterku vložil do konzole
+a spustil hru, myslim že to byl nějakej Tomb Raider 3 nebo tak něco ale to není podstatné
+a ouha hra se spustila začalo hrát video into a po několika vteřinách se video zastavilo
+na jednom statickém obrázku a doprovodná hudba začala stále do kola opakovat poslední
+ton, podobně jako např. škráblá gramofonová deska, na kozoli se v pravidelných asi vteřinových
+intervalech rozblikala oranžová dioda, signalizující čtení s pamětové karty
+tím pádem okamžitě bylo jasné co se stalo - Read Error
+vždycky jsem žil v domění že co se na SD kartu jednou nahraje tak to tam přetrvá na věky,
+není to pravda, mam tam asi 50 her všechny jsem postupně vyskoušel asi približně tak třetina
+vykazovala nejakou chybu čtení, tolik tedy uvodem
+
+byl jsem proto na AI vyžvědách a bylo mi doporučeno celou kartu asi tak jednou za pul roku
+tzv. oživit, opětovným překopírováním všech dat na kartu, udajně se tim posilujou a obnovujou
+pamětový bunky, viz. přiložené screenshoty v adresaři "AI_zaznamova_madia"
+takle varianta by mě ale asi nebavila a nudila by mě, chtěl jsem vymyslet něco víc sofistikovanýho
+moje filozofie byla - připoj, spust, vo nic se nestarej at se to děje samo a za hodinu
+přijd k hotovímu
+
+pokusím se popsat jak program funguje
+nutno napřed popsat jak jsou v PSP oganizovaný data na pamětový SD kartě, PSP sice
+používa jako Sony standartd kartu Memory Stick  ale dá se použít také SD karta v Memory
+Stick redukci, tak jako to mam já, mnou používaná karta má 32GB a mam pocit že větší už tam
+dát ani nejde, co jsem kdysi někde četl, no naštěstí jsem měl doma asi dva roky starou zálohu
+celý SD karty vypálenou na BD-R disku ten má 22,4GB, kartu nemám uplně plnou je na ní nějaké
+volné místo takže se vše v pohodě věšlo na disk a to i díky tomu že každá pamětová karta 
+po zformátování ( FAT32 ) už oněch 32GB zdaleka nemá, něco samozdřejme "sežere" File system
+
+v kořenovy adresáři na SD kartě je adresar "PSP" a vněm adresář "GAME" cesta tady např. 
+"E:\PSP\GAME" a zde se pak nacházejí dalsi složky, plati že co složka to hra napr.
+"E:\PSP\GAME\hra1" nebo "E:\PSP\GAME\hra2" atd.
+v těchto složkách jsou pak už přímo soubory konkrétní hry případně ještě nějaké další podsložky
+dále existuje cesta "E:\PSP\SAVEDATA" kde jsou zase další adresáře z prefixem "USES" nebo
+"ULUS" viz screenshoty v adresáři "scr\" 
+takže zásadní je zde adresař "E:\PSP\GAME" a složky vněm a adresář "E:\PSP\SAVEDATA"
+a složky vněm , "SAVEDATA" ten je jenom jeden a dale program hledá a zapisuje do proměný typu
+pole názvy všech adresářu z jednotlivejma hrama, označení jednotky "E:" samoždřejmě muže byt
+i jiné "F:\PSP\GAME", "F:\PSP\SAVEDATA" podle toho co system po připojení vybere za písmeno
+není to duležitě a program automaticky detekuje aktualní ozačení SD karty připojené přes
+čtečku k počítači
+soubor "psp_udrzovani_pametovy_karty.ps1" je tedy nutné nakopírovat na SD kartu do
+kořenového adresaře a odsud
+pak spustit, po spuštění skriptu se vypíšou nějake info řádky viz. opět adresář ze screenshoty
+program vytvoří na SD kartě dávkový soubor z názvem "run.bat" který je potom potřeba spustit
+a který již sám vykoná potřebné kopírování a přesouvaní složek, pro správnou funkci je potřeba
+vždy dodržet tento postup, napřed PowerShell skript a potom aktualni obsah souboru "run.bat"
+je to pro případ že by se nějak měnil nebo upravoval obsah adresaře "E:\PSP\GAME\"
+nyní stručně popíšu jak program funguje
+v první řade se podívá odkud byl spustěn pomocí příkazu $PWD, proto je tedy duležité
+program nakopírovat na pamětovou kartu a spustit pak odsud !
+jak už jsem říkal udělá seznam názvu všech složek v cestě "E:\PSP\GAME\*"
+dále se podívá jesli v kořenověm adresaři existuje skožka z nazvem "tmp" pakliže ne 
+tak jí vytvoří tentíž příkaz pro vytvoření teto složky dá take do davkového souboru "run.bat"
+postupně přidává do dávkověho souboru další příkazy pro každou jednotlivou složku ze hrou
+vždy se jedná o tři kroky
+
+1) pomocí příkazu "xcopy" prekopíruj celou složku se hru do adresáře "tmp"
+např. tedy - xcopy "E:\PSP\GAME\hra_cislo_1" "E:\tmp\hra_cislo_1"
+program xcopy provádí verifikaci že se data zkopírovala spávně, podrobnosti naleznete v adresáři
+"AI_Command_Line" 
+
+2) po překopírování složky ze hrou do adresáře "tmp" celou složku v puvodním umístění smaže
+mezi všema příkazama vždy jednu vteřinu čeká
+
+3) v posledním kroku vezme složku v adresáři "tmp" a celou jí přesune pomoci příkazu "move"
+zase spatky do adresaře odkud byla v kroku 2 smazána a tim se vlastě provedl znovu zápís
+jak doporučuje AI, není potřeba nic kopirovat 2x takže příkaz "move" nedělá nic krom toho
+že pouze upraví ve filesystemu příslušné informace kde se tato složka nachází, zde opět
+doporučuju pro více informací nahlédnout do adresare "AI_Command_Line"
+
+pak vezme další složku ze hrou a udělá stejné 3 kroky a takle postupuje dokud nejsou všechny
+složky postupně překopírovany a adresaře "tmp" a zase přesunuti zpátký aby se tim
+provedlo oživení pamětovích buněk na SD kartě :)
+
+a nakonec ještě udělá totéž z celým adresářem "SAVEDATA"
+a jako poslední věc ještě v root adresáři na SD kartě vytvoří textový soubor z názvem
+"posledni_obnova_datum.txt" ve kterém bude datum pro pozdější kontrolu kdy naposledy
+toto proběhlo, poslouží později pro snažší orientaci a určení zprávného řekněme pul ročního intervalu
+
+málem bych zapoměl, duležitá věc SD karta nesmí být nikdy uplně zaplněna, vždy na ní musí být
+nějaké volně místo, ideálně asi tak 1GB, největší hra kterou mam je cca. 700MB,
+jsou samozdřejmě i menší ale tohle je největší co mam taže toto a plus nějaka rezerva
+program pracuje tak aby nedošlo k přeplnění karty to znamá že nakopíruje v tomhle
+případe tedy lépe řečeno duplikuje složku ze hrou, tady je ten moment kdy je potřeba tato rezerva
+pak jí ale zase v puvodním umístění hned smaže takže vlastně nedošlo k žádnému nárustu co se tyče
+celkového zaplnění SD karty a nesledné přesunutí celé složky zpět také již nemá žádný vliv
+takže jedíně ta chvíle kdy tam sou dvě kopie, takže ten jeden gigabite rezervy bude ideální
+a je pochopitelně potřeba ho dodržet jinak to nebude fungovat a taky by se tim mohlo přijít o data
+ve smyslu že něco se nepřekopíruje když nebude kam ale v dalšim kroku se to smaže, 
+žádná kontrola neexistuje, takže pozor !!!
+doporucuji si prohlednout v nějakém textiovém editoru obsah vygenerovaného davkového souboru "run.bat"
+
+PS: během běhu programu se nedoporučuje provádět na připojené SD kartě nějaké další akce, jako je
+například prohlížení jejího obsahu ve Windows Pruzkumníkovi apod. nejlepši co se dá udělat je program
+spustit, nechat ho bežet zavřít všechna ostatní okna a na hodinu jít třeba na kafe apod.
+viz. "AI_Command_Line\Screenshot 2025-12-22 at 14-01-25 Microsoft Copilot váš AI pomocník.png"
+po ukončení všech operací bude program čekat v pause se známou hláškou "Press any key to continue . . ."
+
+
+23.12.2025 autor
+
